@@ -60,6 +60,14 @@
 
             <div class="flex-1 min-w-2"></div>
 
+            <div data-studio-panel class="studio-topbar-group studio-segment" role="group" aria-label="Panels">
+                <button type="button" data-panel-toggle="outliner" class="view-mode-active" title="Show / hide Outliner" aria-pressed="true">Outliner</button>
+                @can('editMap', $project)
+                    <button type="button" data-panel-toggle="devices" class="view-mode-active" title="Show / hide Devices" aria-pressed="true">Devices</button>
+                @endcan
+                <button type="button" data-panel-toggle="properties" class="view-mode-active" title="Show / hide Properties" aria-pressed="true">Props</button>
+            </div>
+
             <div class="studio-topbar-group">
                 <label data-studio-panel class="studio-chip cursor-pointer select-none">
                     <input type="checkbox" id="snap-toggle" checked class="rounded border-surface-600 bg-surface-800 text-brand-500 w-3 h-3">
@@ -106,10 +114,15 @@
                 </aside>
             @endcan
 
-            <aside data-studio-panel class="studio-outliner-panel" aria-label="Scene outliner">
+            <aside data-studio-panel data-studio-side="outliner" class="studio-outliner-panel" aria-label="Scene outliner">
                 <div class="studio-dock-head">
                     <span class="studio-dock-title">Outliner</span>
-                    <span id="outliner-count" class="text-[10px] text-surface-600">0</span>
+                    <div class="flex items-center gap-1.5">
+                        <span id="outliner-count" class="text-[10px] text-surface-600">0</span>
+                        <button type="button" data-panel-toggle="outliner" class="studio-panel-collapse-btn" title="Hide Outliner" aria-label="Hide Outliner">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7"/></svg>
+                        </button>
+                    </div>
                 </div>
                 <div class="studio-outliner-body studio-scroll">
                     <input type="search" id="outliner-search" class="studio-outliner-search" placeholder="Filter…" autocomplete="off">
@@ -138,12 +151,17 @@
                 </div>
             </div>
 
-            <aside data-studio-panel class="studio-dock @cannot('editMap', $project) studio-dock--compact @endcannot">
+            <aside data-studio-panel data-studio-side="dock" class="studio-dock @cannot('editMap', $project) studio-dock--compact @endcannot">
                 @can('editMap', $project)
-                    <section class="studio-dock-panel">
+                    <section data-studio-side="devices" class="studio-dock-panel">
                         <div class="studio-dock-head">
                             <span class="studio-dock-title">Devices</span>
-                            <span id="studio-placing-badge" class="studio-chip hidden"></span>
+                            <div class="flex items-center gap-1.5">
+                                <span id="studio-placing-badge" class="studio-chip hidden"></span>
+                                <button type="button" data-panel-toggle="devices" class="studio-panel-collapse-btn" title="Hide Devices" aria-label="Hide Devices">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 5l7 7-7 7M5 5l7 7-7 7"/></svg>
+                                </button>
+                            </div>
                         </div>
                         <div class="studio-dock-body">
                             <div class="studio-asset-layout">
@@ -165,9 +183,12 @@
                     </section>
                 @endcan
 
-                <section class="studio-dock-panel">
+                <section data-studio-side="properties" class="studio-dock-panel">
                     <div class="studio-dock-head">
                         <span class="studio-dock-title">Properties</span>
+                        <button type="button" data-panel-toggle="properties" class="studio-panel-collapse-btn" title="Hide Properties" aria-label="Hide Properties">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 5l7 7-7 7M5 5l7 7-7 7"/></svg>
+                        </button>
                     </div>
                     <div id="map-properties" class="studio-inspector-body studio-scroll">
                         <p class="studio-empty">Select an element in the viewport or outliner.</p>

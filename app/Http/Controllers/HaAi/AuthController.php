@@ -41,6 +41,7 @@ class AuthController extends Controller
     public function logout(Request $request): RedirectResponse
     {
         $request->session()->forget(EnsureHaAiAccess::SESSION_KEY);
+        $request->session()->forget(\App\Http\Middleware\EnsureHaAiStudioAccess::SESSION_KEY);
 
         return redirect()->route('ha-ai.login');
     }

@@ -76,6 +76,10 @@
             <p class="font-semibold text-white">Mapping</p>
             <p class="text-xs text-surface-400 mt-1">Link map components to entities</p>
         </a>
+        <a href="{{ route('ha-ai.studio', $project) }}" class="card p-4 hover:border-amber-500/40 transition-colors">
+            <p class="font-semibold text-white">Dashboard Studio</p>
+            <p class="text-xs text-surface-400 mt-1">Drag-and-drop client HA dashboard · publish live</p>
+        </a>
         <a href="{{ route('ha-ai.automations.builder', $project) }}" class="card p-4 hover:border-brand-500/40 transition-colors">
             <p class="font-semibold text-white">Builder</p>
             <p class="text-xs text-surface-400 mt-1">Describe automation → Gemini YAML</p>

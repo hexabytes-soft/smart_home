@@ -107,7 +107,9 @@ class ProjectShareController extends Controller
             return redirect()->route('share.gate', $token);
         }
 
-        return view('share.view360', compact('project', 'token'));
+        $mapData = $project->mapDataForViewer();
+
+        return view('share.view360', compact('project', 'token', 'mapData'));
     }
 
     public function data(Request $request, string $token): JsonResponse

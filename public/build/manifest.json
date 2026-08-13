@@ -1,7 +1,12 @@
 {
   "resources/css/app.css": {
-    "file": "assets/app-Cd95MGIj.css",
+    "file": "assets/app-BSjZrUqe.css",
     "src": "resources/css/app.css",
+    "isEntry": true
+  },
+  "resources/css/ha-dashboard-studio.css": {
+    "file": "assets/ha-dashboard-studio-CTLnnoqi.css",
+    "src": "resources/css/ha-dashboard-studio.css",
     "isEntry": true
   },
   "resources/css/storefront.css": {
@@ -10,7 +15,7 @@
     "isEntry": true
   },
   "resources/css/studio.css": {
-    "file": "assets/studio-Bl7zktOT.css",
+    "file": "assets/studio-fCwCBqDF.css",
     "src": "resources/css/studio.css",
     "isEntry": true
   },
@@ -20,8 +25,14 @@
     "src": "resources/js/app.js",
     "isEntry": true
   },
+  "resources/js/ha-dashboard-studio.js": {
+    "file": "assets/ha-dashboard-studio-D0iP4R64.js",
+    "name": "ha-dashboard-studio",
+    "src": "resources/js/ha-dashboard-studio.js",
+    "isEntry": true
+  },
   "resources/js/map-editor.js": {
-    "file": "assets/map-editor-CSQWHRnx.js",
+    "file": "assets/map-editor-OLJfXbJG.js",
     "name": "map-editor",
     "src": "resources/js/map-editor.js",
     "isEntry": true

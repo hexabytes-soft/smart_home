@@ -52,12 +52,16 @@ return [
 
     'ha_ai' => [
         'password' => env('HA_AI_PASSWORD'),
+        'studio_password' => env('HA_AI_STUDIO_PASSWORD'),
+        // Optional external glass URL. Local installs use HA /local/smart-home/glass.html instead.
+        'glass_public_url' => rtrim((string) env('HA_AI_GLASS_PUBLIC_URL', ''), '/'),
     ],
 
     'home_assistant' => [
         'url' => rtrim((string) env('HOME_ASSISTANT_URL', ''), '/'),
         'token' => env('HOME_ASSISTANT_TOKEN'),
         'timeout' => (int) env('HOME_ASSISTANT_TIMEOUT', 60),
+        'verify_ssl' => filter_var(env('HOME_ASSISTANT_VERIFY_SSL', true), FILTER_VALIDATE_BOOL),
     ],
 
 ];

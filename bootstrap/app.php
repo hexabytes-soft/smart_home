@@ -20,6 +20,11 @@ return Application::configure(basePath: dirname(__DIR__))
             'role_or_permission' => RoleOrPermissionMiddleware::class,
             'has_role' => \App\Http\Middleware\EnsureUserHasRole::class,
             'ha_ai' => \App\Http\Middleware\EnsureHaAiAccess::class,
+            'ha_ai_studio' => \App\Http\Middleware\EnsureHaAiStudioAccess::class,
+        ]);
+
+        $middleware->validateCsrfTokens(except: [
+            'ha-ai/glass/*',
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

@@ -150,6 +150,15 @@ export class MapEditor {
         this.snapToggle = root.querySelector('#snap-toggle');
         this.viewModeButtons = root.querySelectorAll('[data-view-mode]');
         this.studioPanels = root.querySelectorAll('[data-studio-panel]');
+        this.workspaceEl = root.querySelector('.studio-workspace');
+        this.dockEl = root.querySelector('[data-studio-side="dock"]');
+        this.panelToggleButtons = root.querySelectorAll('[data-panel-toggle]');
+        this.panelVisibility = {
+            outliner: true,
+            devices: true,
+            properties: true,
+        };
+        this.panelVisibilityKey = 'smart_home_studio_panels';
         this.simOverlay = root.querySelector('#sim-overlay');
         this.form = root.querySelector('#map-form');
         this.input = root.querySelector('#map_data_input');
@@ -257,6 +266,8 @@ export class MapEditor {
         this.updateStyleButtons();
         this.updateNightModeUI();
         this.renderFloorSwitcher();
+        this.loadPanelVisibility();
+        this.applyPanelVisibility();
         if (this.viewMode !== 'plan2d') {
             this.rebuildScene();
         }
@@ -1192,6 +1203,78 @@ export class MapEditor {
             this.deviceFilter = e.target.value.trim().toLowerCase();
             this.renderSmartCatalog();
         });
+
+        this.panelToggleButtons.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const panel = btn.dataset.panelToggle;
+                if (!panel || !(panel in this.panelVisibility)) return;
+                // Devices panel may be absent for read-only viewers.
+                if (panel === 'devices' && !this.root.querySelector('[data-studio-side="devices"]')) return;
+                this.panelVisibility[panel] = !this.panelVisibility[panel];
+                this.savePanelVisibility();
+                this.applyPanelVisibility();
+            });
+        });
+    }
+
+    loadPanelVisibility() {
+        try {
+            const raw = localStorage.getItem(this.panelVisibilityKey);
+            if (!raw) return;
+            const saved = JSON.parse(raw);
+            ['outliner', 'devices', 'properties'].forEach((key) => {
+                if (typeof saved?.[key] === 'boolean') this.panelVisibility[key] = saved[key];
+            });
+        } catch {
+            // ignore corrupt storage
+        }
+        if (!this.root.querySelector('[data-studio-side="devices"]')) {
+            this.panelVisibility.devices = false;
+        }
+    }
+
+    savePanelVisibility() {
+        try {
+            localStorage.setItem(this.panelVisibilityKey, JSON.stringify(this.panelVisibility));
+        } catch {
+            // ignore quota / private mode
+        }
+    }
+
+    applyPanelVisibility() {
+        if (!this.workspaceEl || this.viewerOnly) return;
+
+        const showOutliner = this.panelVisibility.outliner;
+        const hasDevices = Boolean(this.root.querySelector('[data-studio-side="devices"]'));
+        const showDevices = hasDevices && this.panelVisibility.devices;
+        const showProperties = this.panelVisibility.properties;
+        const showDock = showDevices || showProperties;
+
+        this.workspaceEl.classList.toggle('panel-outliner-off', !showOutliner);
+        this.workspaceEl.classList.toggle('panel-dock-off', !showDock);
+        this.dockEl?.classList.toggle('panel-devices-off', !showDevices);
+        this.dockEl?.classList.toggle('panel-properties-off', !showProperties);
+
+        this.root.querySelectorAll('[data-panel-toggle]').forEach((btn) => {
+            const panel = btn.dataset.panelToggle;
+            if (!panel || !(panel in this.panelVisibility)) return;
+            const visible = panel === 'devices'
+                ? showDevices
+                : panel === 'outliner'
+                    ? showOutliner
+                    : showProperties;
+            const isHeaderBtn = btn.classList.contains('studio-panel-collapse-btn');
+            if (!isHeaderBtn) {
+                btn.classList.toggle('view-mode-active', visible);
+                btn.classList.toggle('view-mode-btn', !visible);
+            }
+            btn.setAttribute('aria-pressed', visible ? 'true' : 'false');
+            const label = panel === 'outliner' ? 'Outliner' : panel === 'devices' ? 'Devices' : 'Properties';
+            btn.title = visible ? `Hide ${label}` : `Show ${label}`;
+            if (isHeaderBtn) btn.setAttribute('aria-label', `Hide ${label}`);
+        });
+
+        requestAnimationFrame(() => this.onResize());
     }
 
     preserveScroll(el, fn) {
@@ -1380,9 +1463,11 @@ export class MapEditor {
         } else if (isStudio) {
             this.restoreStudioCamera();
             this.setTool('select');
+            this.applyPanelVisibility();
         } else if (isPlan2d) {
             this.renderPlan2d();
             if (!this.viewerOnly) this.setTool(this.tool || 'select');
+            this.applyPanelVisibility();
             this.setStatus('2D plan — drag to pan · wheel zoom · Shift+wheel / trackpad scroll · pinch zoom');
         }
     }
@@ -4889,6 +4974,7 @@ export class MapEditor {
         this.mapData.active_floor = this.activeFloorIndex;
         this.renderFloorSwitcher();
         if (this.viewMode === 'plan2d') {
+            this.ensurePlan2dLayout();
             this.renderPlan2d();
         } else {
             this.rebuildScene();
@@ -4941,8 +5027,16 @@ export class MapEditor {
             this.camera.updateProjectionMatrix();
             this.renderer.setSize(w, h);
         }
+        const prevH = this.plan2d?.viewH || 0;
+        const prevW = this.plan2d?.viewW || 0;
         this.plan2d?.resize(w, h);
         if (this.viewMode === 'plan2d') {
+            // Share viewer used to start with a collapsed 44px row — re-fit when layout expands.
+            const wasCollapsed = prevH < 80 || prevW < 80;
+            const nowReady = w >= 80 && h >= 80;
+            if (wasCollapsed && nowReady) {
+                this.plan2d.fitToBounds(this.projectWidth, this.projectDepth);
+            }
             this.renderPlan2d();
         }
     }

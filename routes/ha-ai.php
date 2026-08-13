@@ -3,7 +3,9 @@
 use App\Http\Controllers\HaAi\AuthController;
 use App\Http\Controllers\HaAi\AutomationController;
 use App\Http\Controllers\HaAi\ChatController;
+use App\Http\Controllers\HaAi\DashboardStudioController;
 use App\Http\Controllers\HaAi\DeviceController;
+use App\Http\Controllers\HaAi\GlassDashboardController;
 use App\Http\Controllers\HaAi\InsightController;
 use App\Http\Controllers\HaAi\KnowledgeController;
 use App\Http\Controllers\HaAi\MappingController;
@@ -11,6 +13,13 @@ use App\Http\Controllers\HaAi\ProjectController;
 use App\Http\Controllers\HaAi\SyncController;
 use App\Http\Controllers\HaAi\ToolsController;
 use Illuminate\Support\Facades\Route;
+
+// Token-gated Studio Glass UI embedded inside Home Assistant (no login session).
+Route::prefix('ha-ai')->name('ha-ai.')->middleware('throttle:120,1')->group(function () {
+    Route::get('glass/{project:slug}/{token}', [GlassDashboardController::class, 'show'])->name('glass');
+    Route::get('glass/{project:slug}/{token}/states', [GlassDashboardController::class, 'states'])->name('glass.states');
+    Route::post('glass/{project:slug}/{token}/toggle', [GlassDashboardController::class, 'toggle'])->name('glass.toggle');
+});
 
 Route::prefix('ha-ai')->name('ha-ai.')->middleware(['auth', 'verified', 'role:admin|manager'])->group(function () {
     Route::get('login', [AuthController::class, 'showLogin'])->name('login');
@@ -24,7 +33,38 @@ Route::prefix('ha-ai')->name('ha-ai.')->middleware(['auth', 'verified', 'role:ad
         Route::post('connection-test', [SyncController::class, 'test'])->name('connection.test')->middleware('throttle:20,1');
         Route::post('sync', [SyncController::class, 'sync'])->name('sync')->middleware('throttle:5,1');
 
+        Route::get('projects/{project:slug}/studio/login', [DashboardStudioController::class, 'showLogin'])->name('studio.login');
+        Route::post('projects/{project:slug}/studio/login', [DashboardStudioController::class, 'login'])
+            ->name('studio.login.submit')
+            ->middleware('throttle:10,1');
+        Route::post('projects/{project:slug}/studio/logout', [DashboardStudioController::class, 'logout'])->name('studio.logout');
+
+        Route::middleware('ha_ai_studio')->group(function () {
+            Route::get('projects/{project:slug}/studio', [DashboardStudioController::class, 'index'])->name('studio');
+            Route::post('projects/{project:slug}/studio/preset', [DashboardStudioController::class, 'applyPreset'])
+                ->name('studio.preset')
+                ->middleware('throttle:30,1');
+            Route::post('projects/{project:slug}/studio/draft', [DashboardStudioController::class, 'saveDraft'])
+                ->name('studio.draft')
+                ->middleware('throttle:30,1');
+            Route::post('projects/{project:slug}/studio/publish', [DashboardStudioController::class, 'publish'])
+                ->name('studio.publish')
+                ->middleware('throttle:10,1');
+            Route::post('projects/{project:slug}/studio/download', [DashboardStudioController::class, 'download'])
+                ->name('studio.download')
+                ->middleware('throttle:20,1');
+            Route::post('projects/{project:slug}/studio/download-theme', [DashboardStudioController::class, 'downloadTheme'])
+                ->name('studio.download-theme')
+                ->middleware('throttle:20,1');
+        });
+
         Route::get('projects/{project:slug}/devices', [DeviceController::class, 'index'])->name('devices');
+        Route::post('projects/{project:slug}/devices/refresh-states', [DeviceController::class, 'refreshStates'])
+            ->name('devices.refresh')
+            ->middleware('throttle:20,1');
+        Route::post('projects/{project:slug}/devices/{entity}/toggle', [DeviceController::class, 'toggle'])
+            ->name('devices.toggle')
+            ->middleware('throttle:60,1');
         Route::get('projects/{project:slug}/knowledge', [KnowledgeController::class, 'edit'])->name('knowledge.edit');
         Route::put('projects/{project:slug}/knowledge', [KnowledgeController::class, 'update'])->name('knowledge.update');
         Route::get('projects/{project:slug}/mapping', [MappingController::class, 'index'])->name('mapping');

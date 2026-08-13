@@ -45,6 +45,40 @@
     grid-template-columns: 52px minmax(168px, 208px) minmax(0, 1fr) minmax(268px, 320px);
 }
 
+.studio-workspace.panel-outliner-off {
+    grid-template-columns: 52px 0 minmax(0, 1fr) minmax(268px, 320px);
+}
+
+.studio-workspace.panel-dock-off {
+    grid-template-columns: 52px minmax(168px, 208px) minmax(0, 1fr) 0;
+}
+
+.studio-workspace.panel-outliner-off.panel-dock-off {
+    grid-template-columns: 52px 0 minmax(0, 1fr) 0;
+}
+
+.studio-workspace.panel-outliner-off [data-studio-side="outliner"],
+.studio-workspace.panel-dock-off [data-studio-side="dock"] {
+    display: none;
+}
+
+.studio-dock.panel-devices-off {
+    grid-template-rows: minmax(0, 1fr);
+}
+
+.studio-dock.panel-properties-off {
+    grid-template-rows: minmax(0, 1fr);
+}
+
+.studio-dock.panel-devices-off [data-studio-side="devices"],
+.studio-dock.panel-properties-off [data-studio-side="properties"] {
+    display: none;
+}
+
+.studio-panel-collapse-btn {
+    @apply inline-flex items-center justify-center w-6 h-6 rounded-md text-surface-500 hover:text-white hover:bg-white/[0.06] transition-colors;
+}
+
 .studio-outliner-panel {
     @apply flex flex-col min-h-0 min-w-0 border-r border-white/[0.06] bg-[#0a0e16];
 }
@@ -646,14 +680,53 @@ img.omr-symbol {
         grid-template-rows: 1fr auto;
     }
 
+    .studio-workspace.panel-outliner-off {
+        grid-template-columns: 44px 0 minmax(0, 1fr);
+    }
+
+    .studio-workspace.panel-dock-off {
+        grid-template-columns: 44px minmax(112px, 26vw) minmax(0, 1fr);
+        grid-template-rows: 1fr;
+    }
+
+    .studio-workspace.panel-outliner-off.panel-dock-off {
+        grid-template-columns: 44px 0 minmax(0, 1fr);
+        grid-template-rows: 1fr;
+    }
+
     .studio-workspace--view {
         grid-template-columns: minmax(112px, 28vw) minmax(0, 1fr);
+    }
+
+    .studio-workspace--view.panel-outliner-off {
+        grid-template-columns: 0 minmax(0, 1fr);
+    }
+
+    .studio-workspace--view.panel-dock-off {
+        grid-template-columns: minmax(112px, 28vw) minmax(0, 1fr);
+        grid-template-rows: 1fr;
+    }
+
+    .studio-workspace--view.panel-outliner-off.panel-dock-off {
+        grid-template-columns: 0 minmax(0, 1fr);
+        grid-template-rows: 1fr;
     }
 
     .studio-dock {
         grid-column: 1 / -1;
         grid-template-rows: minmax(160px, 26vh) minmax(120px, 20vh);
         max-height: 44vh;
+    }
+
+    .studio-workspace.panel-dock-off .studio-dock {
+        display: none;
+        max-height: none;
+    }
+
+    .studio-dock.panel-devices-off,
+    .studio-dock.panel-properties-off {
+        grid-template-rows: minmax(140px, 28vh);
+        max-height: 32vh;
     }
 
     .studio-dock--compact {
@@ -665,13 +738,27 @@ img.omr-symbol {
     grid-template-columns: minmax(168px, 208px) minmax(0, 1fr) minmax(268px, 320px);
 }
 
+.studio-workspace--view.panel-outliner-off {
+    grid-template-columns: 0 minmax(0, 1fr) minmax(268px, 320px);
+}
+
+.studio-workspace--view.panel-dock-off {
+    grid-template-columns: minmax(168px, 208px) minmax(0, 1fr) 0;
+}
+
+.studio-workspace--view.panel-outliner-off.panel-dock-off {
+    grid-template-columns: 0 minmax(0, 1fr) 0;
+}
+
 .studio-dock--compact {
     grid-template-rows: minmax(0, 1fr);
 }
 
+/* Share viewer has topbar + workspace + status only (no status-banner row). */
 .studio-shell--viewer {
     height: 100vh;
     height: 100dvh;
+    grid-template-rows: auto 1fr auto;
 }
 
 .studio-workspace--viewer {

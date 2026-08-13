@@ -39,26 +39,27 @@
                     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex gap-1 overflow-x-auto text-sm">
                         @php
                             $tabs = [
-                                'ha-ai.projects.show' => 'Dashboard',
-                                'ha-ai.knowledge.edit' => 'Knowledge',
-                                'ha-ai.chat' => 'Chat',
-                                'ha-ai.devices' => 'Devices',
-                                'ha-ai.mapping' => 'Mapping',
-                                'ha-ai.automations.builder' => 'Builder',
-                                'ha-ai.automations.index' => 'History',
-                                'ha-ai.health' => 'Health',
-                                'ha-ai.search' => 'Search',
+                                ['route' => 'ha-ai.projects.show', 'label' => 'Dashboard', 'active' => 'ha-ai.projects.show'],
+                                ['route' => 'ha-ai.knowledge.edit', 'label' => 'Knowledge', 'active' => 'ha-ai.knowledge.*'],
+                                ['route' => 'ha-ai.chat', 'label' => 'Chat', 'active' => 'ha-ai.chat'],
+                                ['route' => 'ha-ai.devices', 'label' => 'Devices', 'active' => 'ha-ai.devices*'],
+                                ['route' => 'ha-ai.mapping', 'label' => 'Mapping', 'active' => 'ha-ai.mapping'],
+                                ['route' => 'ha-ai.studio', 'label' => 'Studio', 'active' => 'ha-ai.studio*'],
+                                ['route' => 'ha-ai.automations.builder', 'label' => 'Builder', 'active' => 'ha-ai.automations.builder'],
+                                ['route' => 'ha-ai.automations.index', 'label' => 'History', 'active' => 'ha-ai.automations.index'],
+                                ['route' => 'ha-ai.health', 'label' => 'Health', 'active' => 'ha-ai.health'],
+                                ['route' => 'ha-ai.search', 'label' => 'Search', 'active' => 'ha-ai.search'],
                             ];
                         @endphp
-                        @foreach ($tabs as $route => $label)
+                        @foreach ($tabs as $tab)
                             <a
-                                href="{{ route($route, $project) }}"
+                                href="{{ route($tab['route'], $project) }}"
                                 @class([
                                     'px-3 py-2.5 whitespace-nowrap border-b-2 transition-colors',
-                                    'border-brand-400 text-brand-300' => request()->routeIs($route),
-                                    'border-transparent text-surface-400 hover:text-surface-200' => ! request()->routeIs($route),
+                                    'border-brand-400 text-brand-300' => request()->routeIs($tab['active']),
+                                    'border-transparent text-surface-400 hover:text-surface-200' => ! request()->routeIs($tab['active']),
                                 ])
-                            >{{ $label }}</a>
+                            >{{ $tab['label'] }}</a>
                         @endforeach
                         <div class="relative ml-auto" x-data="{ open: false }">
                             <button type="button" class="px-3 py-2.5 text-surface-400 hover:text-surface-200" @click="open=!open">More ▾</button>

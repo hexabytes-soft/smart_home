@@ -37,7 +37,7 @@ class HomeAssistantSyncService
                     'floors' => $this->syncFloors($registries['floors'] ?? []),
                     'labels' => $this->syncLabels($registries['labels'] ?? []),
                     'devices' => $this->syncDevices($registries['devices'] ?? []),
-                    'entities' => $this->syncEntities($states, $registries['entities'] ?? []),
+                    'entities' => $this->syncEntities($states, $registries['entities'] ?? [], $registries['devices'] ?? []),
                     'scripts' => $this->syncDomainCollection($states, 'script', HaScript::class),
                     'scenes' => $this->syncDomainCollection($states, 'scene', HaScene::class),
                     'automations' => $this->syncAutomations($states),
@@ -67,6 +67,20 @@ class HomeAssistantSyncService
         }
 
         return $run->fresh();
+    }
+
+    /**
+     * Lightweight refresh of entity states only (no registries).
+     *
+     * @return int Number of entities updated/created from /api/states
+     */
+    public function syncStates(): int
+    {
+        $states = $this->client->getStates();
+
+        return DB::transaction(function () use ($states) {
+            return $this->syncEntities($states, [], []);
+        });
     }
 
     /**
@@ -201,14 +215,23 @@ class HomeAssistantSyncService
     /**
      * @param  list<array<string, mixed>>  $states
      * @param  list<array<string, mixed>>  $registry
+     * @param  list<array<string, mixed>>  $devices
      */
-    protected function syncEntities(array $states, array $registry): int
+    protected function syncEntities(array $states, array $registry, array $devices = []): int
     {
         $registryByEntity = [];
         foreach ($registry as $row) {
             $eid = (string) ($row['entity_id'] ?? '');
             if ($eid !== '') {
                 $registryByEntity[$eid] = $row;
+            }
+        }
+
+        $devicesById = [];
+        foreach ($devices as $row) {
+            $id = (string) ($row['id'] ?? '');
+            if ($id !== '') {
+                $devicesById[$id] = $row;
             }
         }
 
@@ -222,22 +245,48 @@ class HomeAssistantSyncService
             $domain = explode('.', $entityId, 2)[0];
             $attrs = is_array($state['attributes'] ?? null) ? $state['attributes'] : [];
             $reg = $registryByEntity[$entityId] ?? [];
+            $deviceId = $reg['device_id'] ?? null;
+            $areaId = $reg['area_id'] ?? null;
+            if (($areaId === null || $areaId === '') && $deviceId && isset($devicesById[(string) $deviceId]['area_id'])) {
+                $areaId = $devicesById[(string) $deviceId]['area_id'];
+            }
+
+            $payload = [
+                'domain' => $domain,
+                'friendly_name' => $attrs['friendly_name'] ?? ($reg['name'] ?? null),
+                'state' => array_key_exists('state', $state) ? (string) $state['state'] : null,
+                'attributes' => $attrs,
+                'state_changed_at' => isset($state['last_changed'])
+                    ? date('Y-m-d H:i:s', strtotime((string) $state['last_changed']))
+                    : null,
+            ];
+
+            // State-only refresh keeps existing registry fields when registry dump is empty.
+            if ($reg !== []) {
+                $payload['platform'] = $reg['platform'] ?? null;
+                $payload['device_id'] = $deviceId;
+                $payload['area_id'] = $areaId;
+                $payload['labels'] = $reg['labels'] ?? [];
+                $payload['disabled'] = (bool) ($reg['disabled_by'] ?? false);
+                $payload['raw'] = ['state' => $state, 'registry' => $reg];
+            } else {
+                $existing = HaEntity::query()->where('entity_id', $entityId)->first();
+                $payload['raw'] = [
+                    'state' => $state,
+                    'registry' => is_array($existing?->raw['registry'] ?? null) ? $existing->raw['registry'] : [],
+                ];
+                if ($existing === null) {
+                    $payload['platform'] = null;
+                    $payload['device_id'] = null;
+                    $payload['area_id'] = null;
+                    $payload['labels'] = [];
+                    $payload['disabled'] = false;
+                }
+            }
 
             HaEntity::query()->updateOrCreate(
                 ['entity_id' => $entityId],
-                [
-                    'domain' => $domain,
-                    'friendly_name' => $attrs['friendly_name'] ?? ($reg['name'] ?? null),
-                    'platform' => $reg['platform'] ?? null,
-                    'device_id' => $reg['device_id'] ?? null,
-                    'area_id' => $reg['area_id'] ?? null,
-                    'state' => isset($state['state']) ? (string) $state['state'] : null,
-                    'attributes' => $attrs,
-                    'labels' => $reg['labels'] ?? [],
-                    'disabled' => (bool) ($reg['disabled_by'] ?? false),
-                    'raw' => ['state' => $state, 'registry' => $reg],
-                    'state_changed_at' => isset($state['last_changed']) ? date('Y-m-d H:i:s', strtotime((string) $state['last_changed'])) : null,
-                ]
+                $payload
             );
             $count++;
         }
