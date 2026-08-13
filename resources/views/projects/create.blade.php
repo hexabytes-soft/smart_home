@@ -21,17 +21,18 @@
                     </div>
 
                     <div>
+                        <x-input-label for="client_name" value="Client name / اسم العميل" />
+                        <x-text-input id="client_name" name="client_name" class="block mt-1.5 w-full" :value="old('client_name')" placeholder="Client full name" />
+                        <x-input-error :messages="$errors->get('client_name')" class="mt-2" />
+                    </div>
+
+                    <div>
                         <x-input-label for="description" value="Description" />
                         <textarea id="description" name="description" rows="3" class="input-dark block mt-1.5 w-full" placeholder="Optional description…">{{ old('description') }}</textarea>
                         <x-input-error :messages="$errors->get('description')" class="mt-2" />
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
-                        <div>
-                            <x-input-label for="client_name" value="Client name / اسم العميل" />
-                            <x-text-input id="client_name" name="client_name" class="block mt-1.5 w-full" :value="old('client_name')" placeholder="Client full name" />
-                            <x-input-error :messages="$errors->get('client_name')" class="mt-2" />
-                        </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                         <div>
                             <x-input-label for="client_phone" value="Client phone / رقم الهاتف" />
                             <x-text-input id="client_phone" name="client_phone" class="block mt-1.5 w-full" :value="old('client_phone')" placeholder="+968 7xxx xxxx" />

@@ -83,7 +83,12 @@
                         <div class="absolute inset-0 bg-gradient-to-t from-surface-900 via-transparent to-transparent"></div>
                         <div class="absolute bottom-4 left-4 right-4">
                             <h3 class="text-lg font-bold text-white">{{ $project->name }}</h3>
-                            <p class="text-sm text-surface-400 capitalize">{{ $project->type }} · {{ $project->map_mode }} map</p>
+                            @if ($project->client_name)
+                                <p class="text-sm text-brand-300/90 mt-0.5 truncate">{{ $project->client_name }}</p>
+                            @else
+                                <p class="text-sm text-surface-500 mt-0.5">No client set</p>
+                            @endif
+                            <p class="text-xs text-surface-500 mt-1 capitalize">{{ $project->type }} · {{ $project->map_mode }} map</p>
                         </div>
                         <span class="absolute top-3 right-3 px-2.5 py-1 rounded-lg text-xs font-medium border {{ $project->statusBadgeClasses() }}">
                             {{ $project->statusLabel() }}
