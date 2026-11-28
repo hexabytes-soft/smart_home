@@ -46,10 +46,10 @@
         </section>
 
         <section class="space-y-2">
-            <h3 class="text-base font-bold">5. التركيب والبرمجة / Installation &amp; programming</h3>
+            <h3 class="text-base font-bold">5. التركيب والبرمجة / installation &amp; programming</h3>
             <p>
                 مواعيد التركيب تقديرية وتعتمد على جاهزية الموقع والكهرباء والشبكة وموافقة العميل على التصميم. العميل مسؤول عن توفير وصول آمن للموقع والمعلومات اللازمة.
-                Installation dates are estimates and depend on site readiness, power, network, and design approval. The client must provide safe site access and required information.
+                installation dates are estimates and depend on site readiness, power, network, and design approval. The client must provide safe site access and required information.
             </p>
         </section>
 

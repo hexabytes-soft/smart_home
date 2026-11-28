@@ -30,7 +30,7 @@
             <div class="rounded-xl border border-surface-800 bg-surface-950/50 p-4">
                 <p class="text-[11px] uppercase tracking-wider text-surface-500 mb-1">إجمالي البيع · Sell</p>
                 <p class="text-xl font-semibold text-emerald-300 font-mono"><x-omr :amount="$benefitStats['total_sell']" /></p>
-                <p class="text-[10px] text-surface-500 mt-1">Devices + برمجة + تركيب</p>
+                <p class="text-[10px] text-surface-500 mt-1">Devices + برمجة + تركيب + نقل</p>
             </div>
             <div class="rounded-xl border border-brand-500/30 bg-brand-500/10 p-4">
                 <p class="text-[11px] uppercase tracking-wider text-brand-300/80 mb-1">الربح · Benefit</p>
@@ -81,9 +81,15 @@
                 <span class="font-mono text-surface-200"><x-omr :amount="$benefitStats['programming']" /></span>
             </div>
             <div class="flex justify-between rounded-lg border border-surface-800 px-3 py-2.5">
-                <span class="text-surface-400">سعر التركيب / Installation</span>
+                <span class="text-surface-400">سعر التركيب والزيارات / installation</span>
                 <span class="font-mono text-surface-200"><x-omr :amount="$benefitStats['installation']" /></span>
             </div>
+            @if (($benefitStats['transport'] ?? 0) > 0)
+                <div class="flex justify-between rounded-lg border border-surface-800 px-3 py-2.5 sm:col-span-2">
+                    <span class="text-surface-400">رسوم نقل إضافية للمشاريع خارج مسقط وبركاء</span>
+                    <span class="font-mono text-surface-200"><x-omr :amount="$benefitStats['transport']" /></span>
+                </div>
+            @endif
         </div>
 
         @can('editMap', $project)

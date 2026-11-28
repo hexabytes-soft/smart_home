@@ -258,6 +258,7 @@
                         </p>
                     </div>
                     <div class="flex items-center gap-2">
+                        <button type="button" id="quotation-save-btn" class="btn-primary text-xs py-1.5 px-3">Save quotation</button>
                         <button type="button" id="quotation-print-btn" class="btn-secondary text-xs py-1.5 px-3">Print invoice</button>
                         <button type="button" data-quotation-close class="p-1.5 rounded-lg text-surface-400 hover:text-white hover:bg-surface-800 transition-colors" aria-label="Close">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -290,8 +291,12 @@
                                 <input id="quotation-programming" type="number" min="0" step="0.001" value="0" class="w-full rounded-lg border-surface-700 bg-surface-800 text-sm text-white font-mono">
                             </div>
                             <div>
-                                <label for="quotation-installation" class="block text-[10px] font-medium text-surface-400 mb-1">سعر التركيب / Installation</label>
+                                <label for="quotation-installation" class="block text-[10px] font-medium text-surface-400 mb-1">سعر التركيب والزيارات / installation</label>
                                 <input id="quotation-installation" type="number" min="0" step="0.001" value="0" class="w-full rounded-lg border-surface-700 bg-surface-800 text-sm text-white font-mono">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label for="quotation-transport" class="block text-[10px] font-medium text-surface-400 mb-1">رسوم نقل إضافية للمشاريع خارج مسقط وبركاء</label>
+                                <input id="quotation-transport" type="number" min="0" step="0.001" value="0" class="w-full rounded-lg border-surface-700 bg-surface-800 text-sm text-white font-mono">
                             </div>
                             <div>
                                 <label for="quotation-discount" class="block text-[10px] font-medium text-surface-400 mb-1">Discount %</label>
@@ -319,7 +324,7 @@
                         <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
                             <p class="text-[10px] text-surface-500 leading-relaxed max-w-md">
                                 Save stores:
-                                <span class="text-surface-300">البرمجة · التركيب · الضريبة · الشروط والأحكام</span>
+                                <span class="text-surface-300">البرمجة · التركيب · النقل · الضريبة · الشروط والأحكام</span>
                                 for the next quotations.
                                 <a href="{{ route('terms') }}" target="_blank" rel="noopener" class="text-brand-300 hover:text-brand-200 underline underline-offset-2">Terms page</a>
                             </p>

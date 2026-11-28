@@ -123,12 +123,13 @@ class ProjectBenefitCalculator
 
         $programming = $this->money(max(0, (float) ($quotation['programming_price'] ?? 0)));
         $installation = $this->money(max(0, (float) ($quotation['installation_price'] ?? 0)));
+        $transport = $this->money(max(0, (float) ($quotation['transport_price'] ?? 0)));
 
         $devicesBuy = $this->money($devicesBuy);
         $devicesSell = $this->money($devicesSell);
         $expensesTotal = $this->money($expensesTotal);
         $totalBuy = $this->money($devicesBuy + $expensesTotal);
-        $totalSell = $this->money($devicesSell + $programming + $installation);
+        $totalSell = $this->money($devicesSell + $programming + $installation + $transport);
         $totalBenefit = $this->money($totalSell - $totalBuy);
 
         return [
@@ -136,6 +137,7 @@ class ProjectBenefitCalculator
             'extra_expenses' => $extraExpenses,
             'programming' => $programming,
             'installation' => $installation,
+            'transport' => $transport,
             'devices_buy' => $devicesBuy,
             'devices_sell' => $devicesSell,
             'devices_benefit' => $this->money($devicesSell - $devicesBuy),

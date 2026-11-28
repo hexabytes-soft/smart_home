@@ -187,9 +187,11 @@ export class MapEditor {
         this.quotationLocationInput = document.querySelector('#quotation-location');
         this.quotationNotesInput = document.querySelector('#quotation-notes');
         this.quotationProgrammingInput = document.querySelector('#quotation-programming');
-        this.quotationInstallationInput = document.querySelector('#quotation-installation');
+        this.quotationinstallationInput = document.querySelector('#quotation-installation');
+        this.quotationTransportInput = document.querySelector('#quotation-transport');
         this.quotationDiscountInput = document.querySelector('#quotation-discount');
         this.quotationTvaInput = document.querySelector('#quotation-tva');
+        this.quotationSaveBtn = document.querySelector('#quotation-save-btn');
         this.quotationSaveDefaultsBtn = document.querySelector('#quotation-save-defaults-btn');
         this.quotationPrintBtn = document.querySelector('#quotation-print-btn');
         this.quotationDefaultsKey = 'smart_home_quotation_service_defaults';
@@ -1016,15 +1018,18 @@ export class MapEditor {
         this.quotationDiscountInput?.addEventListener('input', () => this.renderQuotation());
         this.quotationTvaInput?.addEventListener('input', () => this.renderQuotation());
         this.quotationProgrammingInput?.addEventListener('input', () => this.renderQuotation());
-        this.quotationInstallationInput?.addEventListener('input', () => this.renderQuotation());
+        this.quotationinstallationInput?.addEventListener('input', () => this.renderQuotation());
+        this.quotationTransportInput?.addEventListener('input', () => this.renderQuotation());
         this.quotationClientInput?.addEventListener('change', () => this.persistQuotationMeta());
         this.quotationPhoneInput?.addEventListener('change', () => this.persistQuotationMeta());
         this.quotationLocationInput?.addEventListener('change', () => this.persistQuotationMeta());
         this.quotationNotesInput?.addEventListener('change', () => this.persistQuotationMeta());
         this.quotationProgrammingInput?.addEventListener('change', () => this.persistQuotationMeta());
-        this.quotationInstallationInput?.addEventListener('change', () => this.persistQuotationMeta());
+        this.quotationinstallationInput?.addEventListener('change', () => this.persistQuotationMeta());
+        this.quotationTransportInput?.addEventListener('change', () => this.persistQuotationMeta());
         this.quotationDiscountInput?.addEventListener('change', () => this.persistQuotationMeta());
         this.quotationTvaInput?.addEventListener('change', () => this.persistQuotationMeta());
+        this.quotationSaveBtn?.addEventListener('click', () => this.saveQuotation());
         this.quotationSaveDefaultsBtn?.addEventListener('click', () => this.saveQuotationServiceDefaults());
         this.quotationPrintBtn?.addEventListener('click', () => this.printQuotation());
 
@@ -3921,11 +3926,12 @@ export class MapEditor {
             return {
                 programming_price: Math.max(0, Number(data.programming_price) || 0),
                 installation_price: Math.max(0, Number(data.installation_price) || 0),
+                transport_price: Math.max(0, Number(data.transport_price) || 0),
                 tva_pct: Math.min(100, Math.max(0, Number(data.tva_pct) || 0)),
                 notes: typeof data.notes === 'string' ? data.notes : '',
             };
         } catch {
-            return { programming_price: 0, installation_price: 0, tva_pct: 0, notes: '' };
+            return { programming_price: 0, installation_price: 0, transport_price: 0, tva_pct: 0, notes: '' };
         }
     }
 
@@ -3951,17 +3957,19 @@ export class MapEditor {
 
     saveQuotationServiceDefaults() {
         const programming = Math.max(0, Number(this.quotationProgrammingInput?.value) || 0);
-        const installation = Math.max(0, Number(this.quotationInstallationInput?.value) || 0);
+        const installation = Math.max(0, Number(this.quotationinstallationInput?.value) || 0);
+        const transport = Math.max(0, Number(this.quotationTransportInput?.value) || 0);
         const tvaPct = Math.min(100, Math.max(0, Number(this.quotationTvaInput?.value) || 0));
         const notes = this.quotationNotesInput?.value ?? '';
         localStorage.setItem(this.quotationDefaultsKey, JSON.stringify({
             programming_price: programming,
             installation_price: installation,
+            transport_price: transport,
             tva_pct: tvaPct,
             notes,
         }));
         this.persistQuotationMeta();
-        this.setStatus('Saved for next quotations: برمجة · تركيب · ضريبة · الشروط والأحكام');
+        this.setStatus('Saved for next quotations: برمجة · تركيب · نقل · ضريبة · الشروط والأحكام');
         if (this.quotationSaveDefaultsBtn) {
             const prev = this.quotationSaveDefaultsBtn.textContent;
             this.quotationSaveDefaultsBtn.textContent = 'Saved ✓';
@@ -3995,9 +4003,13 @@ export class MapEditor {
             const value = this.resolveQuotationDefault(meta, 'programming_price', 0);
             this.quotationProgrammingInput.value = String(Number(value) || 0);
         }
-        if (this.quotationInstallationInput) {
+        if (this.quotationinstallationInput) {
             const value = this.resolveQuotationDefault(meta, 'installation_price', 0);
-            this.quotationInstallationInput.value = String(Number(value) || 0);
+            this.quotationinstallationInput.value = String(Number(value) || 0);
+        }
+        if (this.quotationTransportInput) {
+            const value = this.resolveQuotationDefault(meta, 'transport_price', 0);
+            this.quotationTransportInput.value = String(Number(value) || 0);
         }
         if (this.quotationDiscountInput) {
             this.quotationDiscountInput.value = String(meta.discount_pct ?? 0);
@@ -4113,9 +4125,15 @@ export class MapEditor {
         );
         const installation = Math.max(
             0,
-            Number(this.quotationInstallationInput?.value
+            Number(this.quotationinstallationInput?.value
                 ?? meta.installation_price
                 ?? defaults.installation_price) || 0,
+        );
+        const transport = Math.max(
+            0,
+            Number(this.quotationTransportInput?.value
+                ?? meta.transport_price
+                ?? defaults.transport_price) || 0,
         );
         this.ensureBenefitsMeta();
         const expenses = this.mapData.benefits.extra_expenses || [];
@@ -4123,7 +4141,7 @@ export class MapEditor {
             expenses.reduce((sum, e) => sum + Math.max(0, Number(e.price) || 0), 0) * 1000,
         ) / 1000;
         const totalBuy = Math.round((devicesBuy + expensesTotal) * 1000) / 1000;
-        const totalSell = Math.round((devicesSell + programming + installation) * 1000) / 1000;
+        const totalSell = Math.round((devicesSell + programming + installation + transport) * 1000) / 1000;
         const totalBenefit = Math.round((totalSell - totalBuy) * 1000) / 1000;
 
         return {
@@ -4131,6 +4149,7 @@ export class MapEditor {
             devicesSell,
             programming,
             installation,
+            transport,
             expensesTotal,
             totalBuy,
             totalSell,
@@ -4183,8 +4202,14 @@ export class MapEditor {
             ` : ''}
             ${totals.installation > 0 ? `
                 <div class="flex justify-between text-sm text-surface-300">
-                    <span>سعر التركيب / Installation</span>
+                    <span>سعر التركيب والزيارات / installation</span>
                     <span class="font-mono">${formatOmr(totals.installation)}</span>
+                </div>
+            ` : ''}
+            ${totals.transport > 0 ? `
+                <div class="flex justify-between text-sm text-surface-300">
+                    <span>رسوم نقل إضافية للمشاريع خارج مسقط وبركاء</span>
+                    <span class="font-mono">${formatOmr(totals.transport)}</span>
                 </div>
             ` : ''}
             ${totals.expensesTotal > 0 ? `
@@ -4261,6 +4286,16 @@ export class MapEditor {
         this.paintBenefitsTotals(totals);
     }
 
+    saveQuotation() {
+        this.persistQuotationMeta();
+        this.setStatus('Saving quotation…');
+        if (this.quotationSaveBtn) {
+            this.quotationSaveBtn.disabled = true;
+            this.quotationSaveBtn.textContent = 'Saving…';
+        }
+        this.save();
+    }
+
     persistQuotationMeta() {
         this.mapData.quotation = {
             client: this.quotationClientInput?.value?.trim() || '',
@@ -4268,7 +4303,8 @@ export class MapEditor {
             location: this.quotationLocationInput?.value?.trim() || '',
             notes: this.quotationNotesInput?.value?.trim() || '',
             programming_price: Math.max(0, Number(this.quotationProgrammingInput?.value) || 0),
-            installation_price: Math.max(0, Number(this.quotationInstallationInput?.value) || 0),
+            installation_price: Math.max(0, Number(this.quotationinstallationInput?.value) || 0),
+            transport_price: Math.max(0, Number(this.quotationTransportInput?.value) || 0),
             discount_pct: Number(this.quotationDiscountInput?.value) || 0,
             tva_pct: Number(this.quotationTvaInput?.value) || 0,
         };
@@ -4318,8 +4354,9 @@ export class MapEditor {
     computeQuotationTotals(lines) {
         const devicesSubtotal = lines.reduce((sum, line) => sum + line.total, 0);
         const programming = Math.max(0, Number(this.quotationProgrammingInput?.value) || 0);
-        const installation = Math.max(0, Number(this.quotationInstallationInput?.value) || 0);
-        const subtotal = Math.round((devicesSubtotal + programming + installation) * 1000) / 1000;
+        const installation = Math.max(0, Number(this.quotationinstallationInput?.value) || 0);
+        const transport = Math.max(0, Number(this.quotationTransportInput?.value) || 0);
+        const subtotal = Math.round((devicesSubtotal + programming + installation + transport) * 1000) / 1000;
         const discountPct = Math.min(100, Math.max(0, Number(this.quotationDiscountInput?.value) || 0));
         const tvaPct = Math.min(100, Math.max(0, Number(this.quotationTvaInput?.value) || 0));
         const discountAmount = Math.round(subtotal * (discountPct / 100) * 1000) / 1000;
@@ -4331,6 +4368,7 @@ export class MapEditor {
             devicesSubtotal,
             programming,
             installation,
+            transport,
             subtotal,
             discountPct,
             discountAmount,
@@ -4352,7 +4390,7 @@ export class MapEditor {
             || this.root.querySelector('.studio-topbar-title')?.textContent?.trim()
             || 'Project';
 
-        if (!lines.length && totals.programming <= 0 && totals.installation <= 0) {
+        if (!lines.length && totals.programming <= 0 && totals.installation <= 0 && totals.transport <= 0) {
             this.quotationLinesEl.innerHTML = `
                 <div class="p-6 text-center text-sm text-surface-400">
                     No devices placed yet. Add cameras, sensors, network gear… then open Quotation again.
@@ -4360,7 +4398,7 @@ export class MapEditor {
         } else if (!lines.length) {
             this.quotationLinesEl.innerHTML = `
                 <div class="p-4 text-center text-xs text-surface-500">
-                    No devices on map — totals include programming / installation only.
+                    No devices on map — totals include programming / installation / transport only.
                 </div>`;
         } else {
             this.quotationLinesEl.innerHTML = `
@@ -4408,8 +4446,14 @@ export class MapEditor {
             ` : ''}
             ${totals.installation > 0 ? `
                 <div class="flex justify-between text-sm text-surface-300">
-                    <span>سعر التركيب / Installation</span>
+                    <span>سعر التركيب والزيارات / installation</span>
                     <span class="font-mono">${formatOmr(totals.installation)}</span>
+                </div>
+            ` : ''}
+            ${totals.transport > 0 ? `
+                <div class="flex justify-between text-sm text-surface-300">
+                    <span>رسوم نقل إضافية للمشاريع خارج مسقط وبركاء</span>
+                    <span class="font-mono">${formatOmr(totals.transport)}</span>
                 </div>
             ` : ''}
             <div class="flex justify-between text-sm text-surface-300">
@@ -4828,7 +4872,8 @@ export class MapEditor {
       <div class="totals">
         <div class="row muted"><span>الأجهزة / Devices</span><span>${money(totals.devicesSubtotal)}</span></div>
         ${totals.programming > 0 ? `<div class="row"><span>سعر البرمجة / Programming</span><span>${money(totals.programming)}</span></div>` : ''}
-        ${totals.installation > 0 ? `<div class="row"><span>سعر التركيب / Installation</span><span>${money(totals.installation)}</span></div>` : ''}
+        ${totals.installation > 0 ? `<div class="row"><span>سعر التركيب والزيارات / installation</span><span>${money(totals.installation)}</span></div>` : ''}
+        ${totals.transport > 0 ? `<div class="row"><span>رسوم نقل إضافية للمشاريع خارج مسقط وبركاء</span><span>${money(totals.transport)}</span></div>` : ''}
         <div class="row muted"><span>المجموع الفرعي / Subtotal</span><span>${money(totals.subtotal)}</span></div>
         ${totals.discountPct > 0 ? `<div class="row discount"><span>الخصم / Discount (${totals.discountPct}%)</span><span>− ${money(totals.discountAmount)}</span></div>` : ''}
         ${totals.tvaPct > 0 ? `<div class="row"><span>الضريبة / TVA (${totals.tvaPct}%)</span><span>${moneyNavy(totals.tvaAmount)}</span></div>` : ''}
